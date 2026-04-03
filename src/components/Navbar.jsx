@@ -1,5 +1,7 @@
 import { Link, useLocation } from 'react-router-dom'
+import { useTranslation } from 'react-i18next'
 import { useScan } from '../context/ScanContext.jsx'
+import LanguageSwitcher from './LanguageSwitcher.jsx'
 
 /**
  * Navbar — top navigation bar with logo and contextual actions.
@@ -7,13 +9,14 @@ import { useScan } from '../context/ScanContext.jsx'
 export default function Navbar() {
   const { pathname } = useLocation()
   const { resetScan } = useScan()
+  const { t } = useTranslation()
 
   const isHome = pathname === '/'
 
   return (
     <nav className="fixed top-0 inset-x-0 z-50">
       {/* Background blur strip */}
-      <div className="absolute inset-0 bg-slate-950/70 backdrop-blur-xl border-b border-white/5" />
+      <div className="absolute inset-0 bg-white/70 backdrop-blur-xl border-b border-slate-200" />
 
       <div className="relative max-w-6xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between">
 
@@ -37,19 +40,22 @@ export default function Navbar() {
                             group-hover:ring-teal-400/40 transition-all duration-300" />
           </div>
 
-          <span className="font-display font-bold text-xl tracking-tight">
-            <span className="gradient-text">Med</span>
-            <span className="text-slate-200">Scan</span>
+          <span className="text-xl tracking-tight">
+            <span className="hospital-heading text-base">Med</span>
+            <span>Scan</span>
           </span>
         </Link>
 
         {/* ── Right side ── */}
-        <div className="flex items-center gap-2">
+        <div className="flex items-center gap-2 sm:gap-3">
+          {/* Language Switcher */}
+          <LanguageSwitcher />
+
           {/* Badge showing current section */}
           {!isHome && (
             <span className="hidden sm:flex badge">
-              {pathname === '/scan'   && '📷 Scanner'}
-              {pathname === '/result' && '💊 Results'}
+              {pathname === '/scan'   && `📷 ${t('nav.scan')}`}
+              {pathname === '/result' && `💊 ${t('nav.results')}`}
             </span>
           )}
 
@@ -60,14 +66,14 @@ export default function Navbar() {
               onClick={resetScan}
               className="btn-secondary text-sm px-4 py-2"
             >
-              ← Home
+              ← {t('nav.home')}
             </Link>
           )}
 
           {/* Scan CTA (only on home) */}
           {isHome && (
             <Link to="/scan" className="btn-primary text-sm px-5 py-2.5">
-              Scan Now
+              {t('nav.scanNow')}
             </Link>
           )}
         </div>

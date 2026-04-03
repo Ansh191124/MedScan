@@ -14,7 +14,7 @@ export default function RootLayout() {
   }, [pathname])
 
   return (
-    <div className="min-h-dvh bg-mesh scan-grid noise relative">
+    <div className="min-h-dvh bg-white scan-grid noise relative">
       {/* Ambient orbs */}
       <div
         aria-hidden="true"

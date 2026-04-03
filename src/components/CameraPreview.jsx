@@ -1,4 +1,5 @@
 import { useCallback, useRef } from 'react'
+import { useTranslation } from 'react-i18next'
 import { useCamera } from '../hooks/useCamera.js'
 import Loader from './Loader.jsx'
 
@@ -11,6 +12,7 @@ import Loader from './Loader.jsx'
  * @param {boolean}  disabled  — disables capture while processing
  */
 export default function CameraPreview({ onCapture, disabled = false }) {
+  const { t } = useTranslation()
   const { videoRef, isReady, error, flipCamera, captureFrame } = useCamera()
   const flashRef = useRef(null)
 
@@ -36,14 +38,14 @@ export default function CameraPreview({ onCapture, disabled = false }) {
   if (error) {
     return (
       <div className="glass rounded-3xl p-8 text-center space-y-4">
-        <div className="w-16 h-16 rounded-full bg-red-900/30 border border-red-700/30
+        <div className="w-16 h-16 rounded-full bg-red-100/80 border border-red-200
                         flex items-center justify-center mx-auto text-3xl">
           📷
         </div>
-        <h3 className="font-display font-semibold text-red-400">Camera Unavailable</h3>
-        <p className="text-slate-400 text-sm max-w-xs mx-auto leading-relaxed">{error}</p>
-        <p className="text-slate-500 text-xs">
-          You can still upload an image using the drag & drop area below.
+        <h3 className="text-lg" style={{ color: '#dc2626' }}>{t('camera.unavailable')}</h3>
+        <p className="text-slate-700 text-sm max-w-xs mx-auto leading-relaxed">{error}</p>
+        <p className="text-slate-600 text-xs">
+          {t('camera.uploadFallback')}
         </p>
       </div>
     )
@@ -69,7 +71,7 @@ export default function CameraPreview({ onCapture, disabled = false }) {
         {/* Loading overlay while camera warms up */}
         {!isReady && (
           <div className="absolute inset-0 flex items-center justify-center bg-slate-900">
-            <Loader message="Starting camera…" size="md" />
+            <Loader message={t('camera.starting')} size="md" />
           </div>
         )}
 
@@ -117,7 +119,7 @@ export default function CameraPreview({ onCapture, disabled = false }) {
         {/* Disabled overlay */}
         {disabled && (
           <div className="absolute inset-0 bg-slate-900/60 flex items-center justify-center backdrop-blur-sm">
-            <Loader message="Processing image…" size="md" />
+            <Loader message={t('camera.processing')} size="md" />
           </div>
         )}
       </div>
@@ -132,7 +134,7 @@ export default function CameraPreview({ onCapture, disabled = false }) {
             className="glass-light w-12 h-12 rounded-xl flex items-center justify-center
                        text-teal-400 hover:text-teal-300 hover:border-teal-600/40
                        transition-all duration-200 disabled:opacity-40 text-xl"
-            title="Flip camera"
+            title={t('camera.flip')}
           >
             🔄
           </button>
@@ -153,12 +155,12 @@ export default function CameraPreview({ onCapture, disabled = false }) {
             {disabled ? (
               <>
                 <span className="w-4 h-4 border-2 border-white/30 border-t-white rounded-full animate-spin" />
-                Scanning…
+                {t('camera.scanning')}
               </>
             ) : (
               <>
                 <span className="text-lg">📸</span>
-                Capture
+                {t('camera.capture')}
               </>
             )}
           </button>

@@ -3,42 +3,48 @@
  * Displays a single category of medicine information.
  *
  * @param {string}        icon    — emoji or icon
- * @param {string}        title   — section title
+ * @param {string}        title   — section title (deprecated, use titleKey)
+ * @param {string}        titleKey — i18n translation key for section title
  * @param {string|Array}  content — text or array of strings (bullet list)
  * @param {string}        variant — 'default' | 'warning' | 'danger' | 'info'
  * @param {number}        delay   — CSS animation delay in ms
  */
+import { useTranslation } from 'react-i18next'
+
 export default function ResultCard({
   icon,
   title,
+  titleKey,
   content,
   variant = 'default',
   delay = 0,
 }) {
+  const { t } = useTranslation()
+  const displayTitle = titleKey ? t(titleKey) : title
   const variantStyles = {
     default: {
-      border: 'border-teal-900/40',
-      icon:   'bg-teal-900/40 text-teal-400',
-      title:  'text-teal-300',
-      dot:    'bg-teal-500',
+      border: 'border-teal-900/60',
+      icon:   'bg-teal-900/30 text-teal-700',
+      title:  'text-teal-800',
+      dot:    'bg-teal-600',
     },
     warning: {
-      border: 'border-amber-900/40',
-      icon:   'bg-amber-900/30 text-amber-400',
-      title:  'text-amber-300',
-      dot:    'bg-amber-500',
+      border: 'border-amber-900/60',
+      icon:   'bg-amber-900/30 text-amber-700',
+      title:  'text-amber-800',
+      dot:    'bg-amber-600',
     },
     danger: {
-      border: 'border-red-900/40',
-      icon:   'bg-red-900/30 text-red-400',
-      title:  'text-red-300',
-      dot:    'bg-red-500',
+      border: 'border-red-900/60',
+      icon:   'bg-red-900/30 text-red-700',
+      title:  'text-red-700',
+      dot:    'bg-red-600',
     },
     info: {
-      border: 'border-blue-900/40',
-      icon:   'bg-blue-900/30 text-blue-400',
-      title:  'text-blue-300',
-      dot:    'bg-blue-500',
+      border: 'border-blue-900/60',
+      icon:   'bg-blue-900/30 text-blue-700',
+      title:  'text-blue-800',
+      dot:    'bg-blue-600',
     },
   }
 
@@ -58,7 +64,7 @@ export default function ResultCard({
           {icon}
         </span>
         <h3 className={`font-display font-semibold text-sm tracking-wide uppercase ${v.title}`}>
-          {title}
+          {displayTitle}
         </h3>
       </div>
 
@@ -69,7 +75,7 @@ export default function ResultCard({
             {items.length > 1 && (
               <span className={`mt-[7px] w-1.5 h-1.5 rounded-full flex-shrink-0 ${v.dot}`} />
             )}
-            <p className="text-slate-300 text-sm leading-relaxed font-body">{item}</p>
+            <p className="text-slate-700 text-sm leading-relaxed font-body">{item}</p>
           </div>
         ))}
       </div>

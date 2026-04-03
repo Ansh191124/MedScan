@@ -1,5 +1,6 @@
 import { useEffect } from 'react'
 import { useNavigate, Link } from 'react-router-dom'
+import { useTranslation } from 'react-i18next'
 import toast from 'react-hot-toast'
 import ResultCard from '../components/ResultCard.jsx'
 import Loader from '../components/Loader.jsx'
@@ -12,6 +13,7 @@ import { useScan } from '../context/ScanContext.jsx'
  */
 export default function ResultPage() {
   const navigate = useNavigate()
+  const { t } = useTranslation()
   const { scanResult, capturedImage, isLoading, error, resetScan } = useScan()
 
   /* Guard: if no result and not loading, go back to scan */
@@ -25,7 +27,7 @@ export default function ResultPage() {
   if (isLoading) {
     return (
       <div className="min-h-[calc(100dvh-4rem)] flex items-center justify-center px-4">
-        <Loader message="Analysing medicine with AI…" size="lg" />
+        <Loader message={t('result.analyzing')} size="lg" />
       </div>
     )
   }
@@ -40,18 +42,18 @@ export default function ResultPage() {
             ❌
           </div>
           <div>
-            <h2 className="font-display font-bold text-2xl text-red-400 mb-2">Scan Failed</h2>
-            <p className="text-slate-400 text-sm leading-relaxed">{error}</p>
+            <h2 className="text-2xl mb-2" style={{ color: '#dc2626' }}>{t('result.failed')}</h2>
+            <p className="text-slate-700 text-sm leading-relaxed">{error}</p>
           </div>
           <div className="flex flex-col sm:flex-row gap-3 justify-center">
             <button
               onClick={() => { resetScan(); navigate('/scan') }}
               className="btn-primary px-8 py-3 text-sm"
             >
-              🔄 Try Again
+              🔄 {t('result.tryAgain')}
             </button>
             <Link to="/" onClick={resetScan} className="btn-secondary px-6 py-3 text-sm text-center">
-              ← Home
+              ← {t('nav.home')}
             </Link>
           </div>
         </div>
@@ -77,42 +79,42 @@ export default function ResultPage() {
   const cards = [
     {
       icon: '🩺',
-      title: 'Uses & Indications',
+      titleKey: 'result.uses',
       content: norm(uses),
       variant: 'default',
       delay: 100,
     },
     {
       icon: '📏',
-      title: 'Dosage',
+      titleKey: 'result.dosage',
       content: norm(dosage),
       variant: 'info',
       delay: 200,
     },
     {
       icon: '⏰',
-      title: 'Timing & Frequency',
+      titleKey: 'result.timing',
       content: norm(timing),
       variant: 'info',
       delay: 300,
     },
     {
       icon: '⚠️',
-      title: 'Side Effects',
+      titleKey: 'result.sideEffects',
       content: norm(side_effects),
       variant: 'warning',
       delay: 400,
     },
     {
       icon: '🚨',
-      title: 'Warnings',
+      titleKey: 'result.warnings',
       content: norm(warnings),
       variant: 'danger',
       delay: 500,
     },
     {
       icon: '🔗',
-      title: 'Drug Interactions',
+      titleKey: 'result.interactions',
       content: norm(interactions),
       variant: 'warning',
       delay: 600,
@@ -143,17 +145,16 @@ export default function ResultPage() {
               <div className="flex-1 min-w-0">
                 {/* Status badge */}
                 <div className="flex items-center gap-2 mb-2">
-                  <span className="w-2 h-2 rounded-full bg-teal-400 animate-pulse" />
-                  <span className="badge text-xs">Identified</span>
+                  <span className="w-2 h-2 rounded-full bg-teal-500 animate-pulse" />
+                  <span className="badge text-xs">{t('result.identified')}</span>
                 </div>
 
                 {/* Medicine name */}
-                <h1 className="font-display font-extrabold text-2xl sm:text-3xl
-                               gradient-text text-glow leading-tight">
+                <h1 className="text-2xl sm:text-3xl leading-tight">
                   {name}
                 </h1>
-                <p className="text-slate-500 text-xs font-mono mt-2">
-                  AI analysis complete · {new Date().toLocaleTimeString()}
+                <p className="text-slate-600 text-xs font-mono mt-2">
+                  {t('result.complete')} · {new Date().toLocaleTimeString()}
                 </p>
               </div>
             </div>
@@ -164,11 +165,9 @@ export default function ResultPage() {
         <div className="opacity-0 animate-fade-up delay-100
                         glass-light rounded-xl px-4 py-3 flex items-start gap-3
                         border border-amber-900/20">
-          <span className="text-amber-400 text-lg mt-0.5 flex-shrink-0">⚕️</span>
-          <p className="text-slate-400 text-xs leading-relaxed">
-            <strong className="text-amber-400">Medical Disclaimer:</strong> This information is for
-            educational purposes only. Always consult a licensed healthcare professional
-            before taking any medication.
+          <span className="text-amber-500 text-lg mt-0.5 flex-shrink-0">⚕️</span>
+          <p className="text-slate-700 text-xs leading-relaxed">
+            <strong className="text-amber-600">{t('result.disclaimer')}</strong>
           </p>
         </div>
 
@@ -189,29 +188,29 @@ export default function ResultPage() {
             }}
             className="btn-primary flex-1 py-4 flex items-center justify-center gap-2"
           >
-            <span>🔄</span> Scan Another Medicine
+            <span>🔄</span> {t('result.scanAnother')}
           </button>
           <button
             onClick={() => {
               const text = [
-                `Medicine: ${name}`,
+                `${t('result.medicine')}: ${name}`,
                 '',
-                `Uses: ${norm(uses).join(', ')}`,
-                `Dosage: ${norm(dosage).join(', ')}`,
-                `Timing: ${norm(timing).join(', ')}`,
-                `Side Effects: ${norm(side_effects).join(', ')}`,
-                `Warnings: ${norm(warnings).join(', ')}`,
-                `Interactions: ${norm(interactions).join(', ')}`,
+                `${t('result.uses')}: ${norm(uses).join(', ')}`,
+                `${t('result.dosage')}: ${norm(dosage).join(', ')}`,
+                `${t('result.timing')}: ${norm(timing).join(', ')}`,
+                `${t('result.sideEffects')}: ${norm(side_effects).join(', ')}`,
+                `${t('result.warnings')}: ${norm(warnings).join(', ')}`,
+                `${t('result.interactions')}: ${norm(interactions).join(', ')}`,
                 '',
-                'Generated by MedScan',
+                `${t('result.generatedBy')}`,
               ].join('\n')
               navigator.clipboard?.writeText(text)
-                .then(() => toast.success('Copied to clipboard!'))
-                .catch(() => toast.error('Copy failed'))
+                .then(() => toast.success(t('result.copiedClipboard'), { icon: '✅' }))
+                .catch(() => toast.error(t('result.copyFailed')))
             }}
             className="btn-secondary flex-1 py-4 flex items-center justify-center gap-2"
           >
-            <span>📋</span> Copy Info
+            <span>📋</span> {t('result.copyInfo')}
           </button>
         </div>
 

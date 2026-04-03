@@ -1,5 +1,6 @@
 import { useState, useRef, useCallback } from 'react'
 import { useNavigate } from 'react-router-dom'
+import { useTranslation } from 'react-i18next'
 import toast from 'react-hot-toast'
 import CameraPreview from '../components/CameraPreview.jsx'
 import Loader from '../components/Loader.jsx'
@@ -15,6 +16,7 @@ import { scanMedicine } from '../services/api.js'
  */
 export default function ScanPage() {
   const navigate = useNavigate()
+  const { t } = useTranslation()
   const { setCapturedImage, setScanResult, setError, resetScan } = useScan()
 
   const [processing, setProcessing]     = useState(false)
@@ -37,10 +39,10 @@ export default function ScanPage() {
         new File([blob], 'scan.jpg', { type: 'image/jpeg' }),
       )
       setScanResult(result)
-      toast.success('Medicine identified!', { icon: '💊' })
+      toast.success(t('scan.medicineIdentified'), { icon: '💊' })
       navigate('/result')
     } catch (err) {
-      const msg = err.message || 'Failed to analyse medicine.'
+      const msg = err.message || t('scan.failedAnalysis')
       setError(msg)
       toast.error(msg)
       // Navigate to result page to show the error state
@@ -48,7 +50,7 @@ export default function ScanPage() {
     } finally {
       setProcessing(false)
     }
-  }, [navigate, setCapturedImage, setScanResult, setError, resetScan])
+  }, [navigate, setCapturedImage, setScanResult, setError, resetScan, t])
 
   /* ─── Camera capture callback ─── */
   const handleCameraCapture = useCallback(({ blob, dataURL }) => {
@@ -85,9 +87,9 @@ export default function ScanPage() {
             <img src={previewURL} alt="Captured" className="w-full h-full object-cover" />
             <div className="absolute inset-0 bg-slate-900/40 backdrop-blur-[1px]" />
           </div>
-          <Loader message="Identifying medicine with AI…" size="lg" />
+          <Loader message={t('scan.analyzing')} size="lg" />
           <p className="text-slate-500 text-xs font-mono">
-            Sending to analysis engine…
+            {t('scan.sendingAnalysis')}
           </p>
         </div>
       </div>
@@ -100,12 +102,12 @@ export default function ScanPage() {
 
         {/* ── Header ── */}
         <div className="text-center space-y-2 opacity-0 animate-fade-up">
-          <span className="badge">Scanner</span>
-          <h1 className="font-display font-bold text-3xl text-slate-100 mt-3">
-            Scan a Medicine
+          <span className="badge">{t('scan.badge')}</span>
+          <h1 className="text-3xl mt-3">
+            {t('scan.title')}
           </h1>
-          <p className="text-slate-400 text-sm">
-            Use your camera or upload an image of the medicine label.
+          <p className="text-slate-700 text-sm">
+            {t('scan.subtitle')}
           </p>
         </div>
 
@@ -113,8 +115,8 @@ export default function ScanPage() {
         <div className="glass-light rounded-2xl p-1.5 flex gap-1.5
                         opacity-0 animate-fade-up delay-100">
           {[
-            { id: 'camera', label: '📷 Camera',       },
-            { id: 'upload', label: '📁 Upload Image',  },
+            { id: 'camera', labelKey: 'scan.cameraTab',       },
+            { id: 'upload', labelKey: 'scan.uploadTab',  },
           ].map((tab) => (
             <button
               key={tab.id}
@@ -123,9 +125,9 @@ export default function ScanPage() {
                           transition-all duration-200
                           ${activeTab === tab.id
                             ? 'bg-teal-600 text-white shadow-md shadow-teal-900/50'
-                            : 'text-slate-400 hover:text-slate-200'}`}
+                            : 'text-slate-700 hover:text-slate-900'}`}
             >
-              {tab.label}
+              {t(tab.labelKey)}
             </button>
           ))}
         </div>
@@ -157,14 +159,14 @@ export default function ScanPage() {
               <div className={`text-5xl mb-4 transition-transform duration-200 ${isDragging ? 'scale-125' : ''}`}>
                 {isDragging ? '⬇️' : '🖼️'}
               </div>
-              <p className="text-slate-300 font-display font-medium mb-1">
-                {isDragging ? 'Drop to scan' : 'Drop image here'}
+              <p className="text-slate-800 font-display font-medium mb-1">
+                {isDragging ? t('scan.dropToScan') : t('scan.dropHere')}
               </p>
-              <p className="text-slate-500 text-sm">
-                or <span className="text-teal-400 underline underline-offset-2">browse files</span>
+              <p className="text-slate-600 text-sm">
+                {t('scan.orBrowse')} <span className="text-teal-600 underline underline-offset-2">{t('scan.browse')}</span>
               </p>
-              <p className="text-slate-600 text-xs mt-3 font-mono">
-                JPG · PNG · WebP · max 10 MB
+              <p className="text-slate-500 text-xs mt-3 font-mono">
+                {t('scan.fileTypes')}
               </p>
             </div>
 
@@ -190,13 +192,14 @@ export default function ScanPage() {
         {/* ── Gemini AI notice ── */}
         <div className="opacity-0 animate-fade-up delay-300
                         glass-light rounded-xl px-4 py-3 flex items-start gap-3">
-          <span className="text-teal-400 text-lg mt-0.5">✨</span>
+          <span className="text-teal-600 text-lg mt-0.5">✨</span>
           <div>
-            <p className="text-slate-300 text-sm font-medium">Powered by Ollama (Local AI)</p>
-            <p className="text-slate-500 text-xs mt-0.5">
-              Point at any medicine label or packaging for instant AI analysis.
-              Make sure your <code className="font-mono text-teal-400 bg-slate-800/60 px-1 rounded">VITE_OLLAMA_MODEL</code> is
-              set in <code className="font-mono text-teal-400 bg-slate-800/60 px-1 rounded">.env</code>.
+            <p className="text-slate-700 text-sm font-medium">{t('scan.powered')}</p>
+            <p className="text-slate-600 text-xs mt-0.5">
+              {t('scan.poweredDesc')}
+              <code className="font-mono text-teal-600 bg-slate-100 px-1 rounded">VITE_OLLAMA_MODEL</code>
+              {t('scan.poweredDesc2')}
+              <code className="font-mono text-teal-600 bg-slate-100 px-1 rounded">.env</code>.
             </p>
           </div>
         </div>

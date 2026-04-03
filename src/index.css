@@ -15,13 +15,13 @@
   }
 
   body {
-    @apply bg-slate-950 text-slate-100 font-body antialiased;
+    @apply bg-white text-slate-900 font-body antialiased;
     min-height: 100dvh;
     overflow-x: hidden;
   }
 
   ::selection {
-    @apply bg-teal-500/30 text-teal-200;
+    @apply bg-teal-500/30 text-slate-900;
   }
 
   /* Custom scrollbar */
@@ -29,7 +29,7 @@
     width: 6px;
   }
   ::-webkit-scrollbar-track {
-    @apply bg-slate-900;
+    @apply bg-gray-200;
   }
   ::-webkit-scrollbar-thumb {
     @apply bg-teal-700 rounded-full;
@@ -44,26 +44,48 @@
 
   /* Glassmorphism card */
   .glass {
-    background: rgba(15, 23, 42, 0.6);
-    backdrop-filter: blur(16px);
-    -webkit-backdrop-filter: blur(16px);
-    border: 1px solid rgba(45, 212, 191, 0.12);
+    background: rgba(255, 255, 255, 0.75);
+    color: #0f172a;
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+    border: 1px solid rgba(148, 163, 184, 0.25);
     box-shadow:
-      0 4px 24px rgba(0, 0, 0, 0.4),
-      inset 0 1px 0 rgba(255,255,255,0.05);
+      0 10px 25px rgba(15, 23, 42, 0.08),
+      inset 0 1px 0 rgba(255,255,255,0.85);
   }
 
   .glass-light {
-    background: rgba(15, 23, 42, 0.4);
-    backdrop-filter: blur(12px);
-    -webkit-backdrop-filter: blur(12px);
-    border: 1px solid rgba(45, 212, 191, 0.08);
+    background: rgba(255, 255, 255, 0.65);
+    color: #0f172a;
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+    border: 1px solid rgba(148, 163, 184, 0.15);
   }
 
-  /* Gradient text */
+  .glass *, .glass-light * {
+    color: inherit;
+  }
+
+  /* Hospital-style heading */
+  .hospital-heading,
+  h1,
+  h2,
+  h3,
+  h4,
+  h5,
+  h6 {
+    @apply font-display font-semibold text-teal-700;
+    text-transform: uppercase;
+    letter-spacing: 0.01em;
+  }
+
   .gradient-text {
-    @apply bg-clip-text text-transparent;
-    background-image: linear-gradient(135deg, #2dd4bf 0%, #5eead4 50%, #99f6e4 100%);
+    @apply font-display font-semibold text-teal-700;
+    text-transform: uppercase;
+    letter-spacing: 0.01em;
+    background-image: none !important;
+    text-shadow: none !important;
+    color: inherit !important;
   }
 
   /* Primary button */
@@ -86,22 +108,22 @@
   .btn-secondary {
     @apply font-display font-medium tracking-wide
            px-6 py-3 rounded-xl transition-all duration-300
-           border border-teal-700/50 text-teal-400
-           hover:border-teal-500 hover:text-teal-300
-           hover:bg-teal-900/20 active:scale-[0.98];
+           border border-slate-300 text-slate-700
+           hover:border-teal-600 hover:text-teal-700
+           hover:bg-teal-100 active:scale-[0.98];
   }
 
   /* Section badge */
   .badge {
-    @apply inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-mono font-medium
-           bg-teal-900/40 text-teal-400 border border-teal-700/30 tracking-wider uppercase;
+    @apply inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-mono font-semibold
+           bg-slate-200/80 text-slate-700 border border-slate-300 tracking-wider uppercase;
   }
 
   /* Input field */
   .input-field {
     @apply w-full px-4 py-3 rounded-xl
-           bg-slate-800/60 border border-slate-700/50
-           text-slate-100 placeholder:text-slate-500
+           bg-white/80 border border-slate-300
+           text-slate-900 placeholder:text-slate-500
            focus:outline-none focus:border-teal-600/60 focus:ring-2 focus:ring-teal-500/10
            transition-all duration-200 font-body text-sm;
   }
