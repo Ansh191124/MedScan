@@ -1,35 +1,8 @@
-/**
- * api.js — MedScan × Ollama (local LLM) & Google Generative AI (Gemini)
- *
- * Supports two AI backends:
- *   1. Ollama (local, requires setup)
- *   2. Google Generative AI / Gemini (cloud, requires API key)
- *
- * Setup for Ollama:
- *   1. Install Ollama → https://ollama.com/download
- *   2. Pull a vision model:
- *        ollama pull llava          (recommended)
- *        ollama pull moondream      (lightweight alternative)
- *   3. Start Ollama:
- *        ollama serve
- *   4. Set in .env:
- *        VITE_OLLAMA_MODEL=llava
- *        VITE_OLLAMA_URL=http://localhost:11434
- *
- * Setup for Google Generative AI:
- *   1. Get API key from https://ai.google.dev
- *   2. Set in .env:
- *        VITE_GEMINI_API_KEY=your_api_key_here
- *        VITE_AI_BACKEND=gemini  (or 'ollama' for Ollama)
- */
-
-const OLLAMA_URL   = import.meta.env.VITE_OLLAMA_URL  || 'http://localhost:11434'
-const OLLAMA_MODEL = import.meta.env.VITE_OLLAMA_MODEL || 'llava'
 
 const GEMINI_API_KEY = import.meta.env.VITE_GEMINI_API_KEY || ''
 const GEMINI_ENDPOINT = 'https://generativelanguage.googleapis.com/v1beta/models/gemini-flash-latest:generateContent'
 
-const AI_BACKEND = import.meta.env.VITE_AI_BACKEND || 'gemini' // 'gemini' or 'ollama'
+const AI_BACKEND = import.meta.env.VITE_AI_BACKEND || 'gemini' 
 
 /* ─── Prompts (English & Hinglish) ──────────────────────– */
 const SYSTEM_PROMPTS = {
