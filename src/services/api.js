@@ -1,4 +1,3 @@
-
 import { searchMedicineByName, cacheAIMedicineResponse, saveScanResult } from './supabase.js'
 
 const GEMINI_API_KEY = import.meta.env.VITE_GEMINI_API_KEY || ''
