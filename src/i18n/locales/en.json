@@ -51,6 +51,7 @@
     "subtitle": "Use your camera or upload an image of the medicine label.",
     "cameraTab": "📷 Camera",
     "uploadTab": "📁 Upload Image",
+    "searchTab": "🔍 Search",
     "dropHere": "Drop image here",
     "dropToScan": "Drop to scan",
     "orBrowse": "or",
@@ -62,7 +63,17 @@
     "analyzing": "Identifying medicine with AI…",
     "sendingAnalysis": "Sending to analysis engine…",
     "medicineIdentified": "Medicine identified!",
-    "failedAnalysis": "Failed to analyse medicine."
+    "failedAnalysis": "Failed to analyse medicine.",
+    "searchPlaceholder": "Enter medicine name (e.g., Paracetamol 500mg)",
+    "searchButton": "Search",
+    "searching": "Searching...",
+    "searchingMedicine": "Searching database…",
+    "enterMedicineName": "Please enter a medicine name",
+    "medicineFound": "Medicine found!",
+    "medicineNotFound": "Medicine not found in database. Try scanning instead.",
+    "searchError": "Error searching medicine. Please try again.",
+    "searchingWithAI": "Not found in database, checking with AI…",
+    "foundWithAI": "Information found with AI!"
   },
   "result": {
     "analyzing": "Analysing medicine with AI…",

@@ -51,6 +51,7 @@
     "subtitle": "अपने कैमरे का उपयोग करें या दवा के लेबल की छवि अपलोड करें।",
     "cameraTab": "📷 कैमरा",
     "uploadTab": "📁 छवि अपलोड करें",
+    "searchTab": "🔍 खोज",
     "dropHere": "छवि यहाँ ड्रॉप करें",
     "dropToScan": "स्कैन के लिए ड्रॉप करें",
     "orBrowse": "या",
@@ -62,7 +63,17 @@
     "analyzing": "AI के साथ दवा की पहचान की जा रही है…",
     "sendingAnalysis": "विश्लेषण इंजन को भेजा जा रहा है…",
     "medicineIdentified": "दवा की पहचान हुई!",
-    "failedAnalysis": "दवा का विश्लेषण विफल।"
+    "failedAnalysis": "दवा का विश्लेषण विफल।",
+    "searchPlaceholder": "दवा का नाम दर्ज करें (उदा। Paracetamol 500mg)",
+    "searchButton": "खोजें",
+    "searching": "खोज जारी है...",
+    "searchingMedicine": "डेटाबेस खोज की जा रही है…",
+    "enterMedicineName": "कृपया दवा का नाम दर्ज करें",
+    "medicineFound": "दवा मिल गई!",
+    "medicineNotFound": "डेटाबेस में दवा नहीं मिली। इसके बजाय स्कैन करने का प्रयास करें।",
+    "searchError": "दवा की खोज में त्रुटि। कृपया फिर से प्रयास करें।",
+    "searchingWithAI": "डेटाबेस में नहीं मिली, AI से जांच की जा रही है…",
+    "foundWithAI": "AI के साथ जानकारी मिल गई!"
   },
   "result": {
     "analyzing": "AI के साथ दवा का विश्लेषण किया जा रहा है…",

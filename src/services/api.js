@@ -1,4 +1,6 @@
 
+import { searchMedicineByName, cacheAIMedicineResponse, saveScanResult } from './supabase.js'
+
 const GEMINI_API_KEY = import.meta.env.VITE_GEMINI_API_KEY || ''
 const GEMINI_ENDPOINT = 'https://generativelanguage.googleapis.com/v1beta/models/gemini-flash-latest:generateContent'
 
@@ -68,16 +70,40 @@ function fileToBase64(file) {
 
 /**
  * scanMedicine
- * Routes to either Ollama or Gemini based on VITE_AI_BACKEND env var.
+ * First tries to find the medicine in Supabase database.
+ * If not found, sends to AI (Gemini or Ollama) for analysis.
  * 
  * @param {File} imageFile — captured or uploaded image
  * @param {string} language — 'en' or 'hi' (defaults to localStorage language preference)
- * @returns {Promise<object>} — { name, uses, dosage, timing, side_effects, warnings, interactions }
+ * @returns {Promise<object>} — { name, uses, dosage, timing, side_effects, warnings, interactions, source }
  */
 export async function scanMedicine(imageFile, language) {
   // Get language from parameter, or from localStorage, or default to 'en'
   const lang = language || localStorage.getItem('language') || 'en'
   
+  // Step 1: Try to detect medicine name from AI (quick pass)
+  let medicineName
+  try {
+    console.log('🔍 Detecting medicine name from image...')
+    const quickDetection = await detectMedicineNameQuick(imageFile, lang)
+    medicineName = quickDetection
+  } catch (err) {
+    console.warn('⚠️ Could not detect medicine name:', err.message)
+  }
+
+  // Step 2: Search database for the medicine
+  if (medicineName) {
+    console.log(`🗄️ Searching database for: "${medicineName}" (${lang})`)
+    const dbResult = await searchMedicineByName(medicineName, lang)
+    
+    if (dbResult) {
+      console.log('✅ Found complete data in database!')
+      return dbResult
+    }
+  }
+
+  // Step 3: If not found in database, use full AI analysis
+  console.log('🤖 Medicine not in database, analyzing with AI...')
   if (AI_BACKEND === 'gemini') {
     return scanMedicineGemini(imageFile, lang)
   } else {
@@ -85,7 +111,165 @@ export async function scanMedicine(imageFile, language) {
   }
 }
 
-/* ─── Gemini Implementation ──────────────────────────────── */
+/**
+ * detectMedicineNameQuick
+ * Quick AI pass to extract just the medicine name from the image
+ * Used for database lookup before full analysis
+ * 
+ * @param {File} imageFile — the medicine image
+ * @param {string} language — 'en' or 'hi'
+ * @returns {Promise<string|null>} — Medicine name or null
+ */
+async function detectMedicineNameQuick(imageFile, language = 'en') {
+  if (AI_BACKEND !== 'gemini') {
+    return null // Quick detection only works with Gemini
+  }
+
+  if (!GEMINI_API_KEY) {
+    return null
+  }
+
+  try {
+    const base64Image = await fileToBase64(imageFile)
+    
+    const quickPrompt = language === 'hi'
+      ? 'Image mein jo medicine dikha hai, sirf usko "Medicine name with strength" format mein likhkar bhejo. Bas naam, kuch explanation nahi.'
+      : 'What is the name of the medicine in this image? Respond with ONLY the medicine name and strength (e.g., "Paracetamol 500mg"). Nothing else.'
+
+    const payload = {
+      contents: [{
+        parts: [
+          { text: quickPrompt },
+          {
+            inline_data: {
+              mime_type: 'image/jpeg',
+              data: base64Image,
+            },
+          },
+        ],
+      }],
+      generationConfig: {
+        temperature: 0.1,
+        maxOutputTokens: 200,
+      },
+    }
+
+    const response = await fetch(`${GEMINI_ENDPOINT}?key=${GEMINI_API_KEY}`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(payload),
+    })
+
+    if (!response.ok) {
+      return null
+    }
+
+    const data = await response.json()
+    const medicineName = data?.candidates?.[0]?.content?.parts?.[0]?.text?.trim()
+    
+    if (medicineName && medicineName.toLowerCase() !== 'i cannot' && medicineName.length > 0) {
+      return medicineName
+    }
+
+    return null
+  } catch (err) {
+    console.warn('⚠️ Error in quick detection:', err.message)
+    return null
+  }
+}
+
+/**
+ * getMedicineInfoByName
+ * Get medicine information from text name using AI (fallback for search)
+ * Also caches the response for future lookups
+ * 
+ * @param {string} medicineName - Medicine name to look up
+ * @param {string} language - 'en' or 'hi'
+ * @returns {Promise<object>} - Medicine data from AI
+ */
+export async function getMedicineInfoByName(medicineName, language = 'en') {
+  if (!GEMINI_API_KEY) {
+    throw new Error('Gemini API key not set. Cannot fetch medicine information.')
+  }
+
+  try {
+    const prompt = language === 'hi'
+      ? `"${medicineName}" medicine ke baare mein complete information do. Respond ONLY with valid JSON (no markdown, no backticks). Structure: {"name": "...", "uses": [...], "dosage": "...", "timing": "...", "side_effects": [...], "warnings": [...], "interactions": [...]}`
+      : `Provide complete information about the medicine "${medicineName}". Respond ONLY with a valid JSON object (no markdown, no backticks). Use this structure: {"name": "...", "uses": [...], "dosage": "...", "timing": "...", "side_effects": [...], "warnings": [...], "interactions": [...]}`
+
+    const payload = {
+      contents: [{
+        parts: [
+          { text: prompt },
+        ],
+      }],
+      generationConfig: {
+        temperature: 0.3,
+        maxOutputTokens: 1024,
+      },
+    }
+
+    const response = await fetch(`${GEMINI_ENDPOINT}?key=${GEMINI_API_KEY}`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(payload),
+    })
+
+    if (!response.ok) {
+      const errorData = await response.json().catch(() => ({}))
+      throw new Error(errorData?.error?.message || `Gemini error (HTTP ${response.status})`)
+    }
+
+    const data = await response.json()
+    const rawText = data?.candidates?.[0]?.content?.parts?.[0]?.text
+
+    if (!rawText) {
+      throw new Error('Empty response from AI')
+    }
+
+    let parsed
+    try {
+      // Try to extract JSON from the response
+      let cleaned = rawText.trim()
+      
+      // Remove markdown code blocks
+      cleaned = cleaned
+        .replace(/^```json\s*/i, '')
+        .replace(/^```\s*/, '')
+        .replace(/```\s*$/, '')
+        .trim()
+      
+      // If the response contains text before JSON, try to extract just the JSON
+      const jsonMatch = cleaned.match(/\{[\s\S]*\}/)
+      if (jsonMatch) {
+        cleaned = jsonMatch[0]
+      }
+
+      parsed = JSON.parse(cleaned)
+    } catch (err) {
+      console.error('JSON Parse Error:', err, 'Raw text:', rawText)
+      throw new Error('Could not parse medicine information as JSON')
+    }
+
+    if (parsed?.error) {
+      throw new Error(parsed.error)
+    }
+
+    if (!parsed?.name) {
+      throw new Error(`Could not find information for medicine: ${medicineName}`)
+    }
+
+    console.log('🤖 Got medicine info from AI:', parsed)
+    
+    // Cache the response for future lookups
+    await cacheAIMedicineResponse(medicineName, parsed)
+    
+    return parsed
+  } catch (err) {
+    console.error('❌ Error in getMedicineInfoByName:', err.message)
+    throw err
+  }
+}/* ─── Gemini Implementation ──────────────────────────────── */
 
 /**
  * scanMedicineGemini
@@ -179,6 +363,9 @@ async function scanMedicineGemini(imageFile, language = 'en') {
   if (!parsed?.name) {
     throw new Error('No medicine detected. Please try again with a clearer photo of the label.')
   }
+
+  // Cache the result for future lookups
+  await cacheAIMedicineResponse(parsed.name, parsed)
 
   return parsed
 }

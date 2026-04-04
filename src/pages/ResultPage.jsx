@@ -76,6 +76,25 @@ export default function ResultPage() {
   /* Normalise all fields to arrays for consistent rendering */
   const norm = (v) => (Array.isArray(v) ? v : v ? [v] : ['No information available.'])
 
+  /* Format interactions - handle both string arrays and object arrays */
+  const formatInteractions = (ints) => {
+    if (!Array.isArray(ints)) {
+      return ints ? [String(ints)] : ['No interactions found.']
+    }
+    
+    return ints.map((interaction) => {
+      // If it's an object (from database), format it nicely
+      if (typeof interaction === 'object' && interaction !== null) {
+        const { medicine, severity, reason, advice } = interaction
+        const severityBadge = severity ? ` [${severity.toUpperCase()}]` : ''
+        const adviceText = advice ? ` — ${advice}` : ''
+        return `${medicine}${severityBadge}: ${reason || 'Interaction'}${adviceText}`
+      }
+      // If it's a string (from AI), use as-is
+      return String(interaction)
+    })
+  }
+
   const cards = [
     {
       icon: '🩺',
@@ -115,7 +134,7 @@ export default function ResultPage() {
     {
       icon: '🔗',
       titleKey: 'result.interactions',
-      content: norm(interactions),
+      content: formatInteractions(interactions),
       variant: 'warning',
       delay: 600,
     },

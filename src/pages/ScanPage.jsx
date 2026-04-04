@@ -6,7 +6,8 @@ import CameraPreview from '../components/CameraPreview.jsx'
 import Loader from '../components/Loader.jsx'
 import { useScan } from '../context/ScanContext.jsx'
 import { useDragDrop } from '../hooks/useDragDrop.js'
-import { scanMedicine } from '../services/api.js'
+import { scanMedicine, getMedicineInfoByName } from '../services/api.js'
+import { searchMedicineByName } from '../services/supabase.js'
 
 /**
  * ScanPage
@@ -22,7 +23,10 @@ export default function ScanPage() {
   const [processing, setProcessing]     = useState(false)
   const [previewURL, setPreviewURL]     = useState(null)   // shows captured/dropped image
   const [capturedBlob, setCapturedBlob] = useState(null)   // blob ready for upload
-  const [activeTab, setActiveTab]       = useState('camera') // 'camera' | 'upload'
+  const [activeTab, setActiveTab]       = useState('camera') // 'camera' | 'upload' | 'search'
+  const [searchQuery, setSearchQuery]   = useState('')
+  const [searchResults, setSearchResults] = useState(null)
+  const [searching, setSearching]       = useState(false)
   const fileInputRef = useRef(null)
 
   /* ─── Core: send image to API ─── */
@@ -77,6 +81,69 @@ export default function ScanPage() {
     resetScan()
   }
 
+  /* ─── Text Search ─── */
+  const handleSearch = useCallback(async (e) => {
+    e.preventDefault()
+    if (!searchQuery.trim()) {
+      toast.error(t('scan.enterMedicineName'))
+      return
+    }
+
+    setSearching(true)
+    const language = localStorage.getItem('language') || 'en'
+
+    try {
+      // Step 1: Try database lookup first
+      console.log(`🔍 Searching database for: "${searchQuery}" (${language})`)
+      let dbResult = await searchMedicineByName(searchQuery, language)
+      
+      if (dbResult) {
+        console.log('✅ Found in database!')
+        
+        // Check if result is missing critical fields (uses, dosage, timing, warnings)
+        const hasMissingFields = !dbResult.uses || !dbResult.dosage || !dbResult.timing || !dbResult.warnings
+        
+        if (hasMissingFields) {
+          console.log('📚 Database result incomplete, enhancing with AI...')
+          try {
+            const aiEnhancement = await getMedicineInfoByName(searchQuery, language)
+            // Merge: database data takes priority, AI fills gaps
+            dbResult = {
+              ...aiEnhancement,   // Start with AI data
+              ...dbResult,        // Override with database data
+              source: 'database+ai',
+            }
+            console.log('✨ Enhanced with AI data')
+          } catch (aiErr) {
+            console.warn('⚠️ AI enhancement failed, using database data:', aiErr.message)
+            // Continue with database data only
+          }
+        }
+        
+        setScanResult(dbResult)
+        toast.success(t('scan.medicineFound'), { icon: '📚' })
+        navigate('/result')
+        return
+      }
+
+      // Step 2: If not found in database, use AI fallback
+      console.log('🤖 Not in database, trying AI...')
+      toast.loading(t('scan.searchingWithAI'), { id: 'search-ai' })
+      
+      const aiResult = await getMedicineInfoByName(searchQuery, language)
+      setScanResult(aiResult)
+      toast.success(t('scan.foundWithAI'), { icon: '🤖' })
+      navigate('/result')
+    } catch (err) {
+      console.error('❌ Search error:', err.message)
+      const errMsg = err.message || t('scan.searchError')
+      toast.error(errMsg)
+    } finally {
+      setSearching(false)
+      toast.dismiss('search-ai')
+    }
+  }, [searchQuery, setScanResult, navigate, t])
+
   /* ─── Show processing overlay if image captured ─── */
   if (processing && previewURL) {
     return (
@@ -117,6 +184,7 @@ export default function ScanPage() {
           {[
             { id: 'camera', labelKey: 'scan.cameraTab',       },
             { id: 'upload', labelKey: 'scan.uploadTab',  },
+            { id: 'search', labelKey: 'scan.searchTab',  },
           ].map((tab) => (
             <button
               key={tab.id}
@@ -189,20 +257,42 @@ export default function ScanPage() {
           </div>
         )}
 
-        {/* ── Gemini AI notice ── */}
-        <div className="opacity-0 animate-fade-up delay-300
-                        glass-light rounded-xl px-4 py-3 flex items-start gap-3">
-          <span className="text-teal-600 text-lg mt-0.5">✨</span>
-          <div>
-            <p className="text-slate-700 text-sm font-medium">{t('scan.powered')}</p>
-            <p className="text-slate-600 text-xs mt-0.5">
-              {t('scan.poweredDesc')}
-              <code className="font-mono text-teal-600 bg-slate-100 px-1 rounded">VITE_OLLAMA_MODEL</code>
-              {t('scan.poweredDesc2')}
-              <code className="font-mono text-teal-600 bg-slate-100 px-1 rounded">.env</code>.
-            </p>
+        {/* ── Search Tab ── */}
+        {activeTab === 'search' && (
+          <div className="opacity-0 animate-fade-up delay-200 space-y-4">
+            <form onSubmit={handleSearch} className="space-y-3">
+              <div className="relative">
+                <input
+                  type="text"
+                  value={searchQuery}
+                  onChange={(e) => setSearchQuery(e.target.value)}
+                  placeholder={t('scan.searchPlaceholder')}
+                  disabled={searching}
+                  className="w-full px-4 py-3 rounded-xl glass border border-teal-900/20
+                            focus:outline-none focus:ring-2 focus:ring-teal-600/50 focus:border-transparent
+                            text-slate-900 placeholder-slate-500 disabled:opacity-50"
+                />
+                <span className="absolute right-4 top-1/2 -translate-y-1/2 text-xl">🔍</span>
+              </div>
+              <button
+                type="submit"
+                disabled={searching || !searchQuery.trim()}
+                className="w-full py-3 px-4 rounded-xl bg-teal-600 hover:bg-teal-700
+                          text-white font-display font-medium transition-all duration-200
+                          disabled:opacity-50 disabled:cursor-not-allowed
+                          active:scale-95 shadow-md shadow-teal-900/30"
+              >
+                {searching ? t('scan.searching') : t('scan.searchButton')}
+              </button>
+            </form>
+            
+            {searching && (
+              <div className="flex items-center justify-center py-8">
+                <Loader message={t('scan.searchingMedicine')} size="sm" />
+              </div>
+            )}
           </div>
-        </div>
+        )}
 
       </div>
     </div>
