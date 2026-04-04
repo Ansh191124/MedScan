@@ -9,7 +9,7 @@ export default function NotFoundPage() {
       <div className="text-center space-y-6 opacity-0 animate-fade-up">
         <div className="text-8xl animate-float inline-block">💊</div>
         <div>
-          <h1 className="text-6xl mb-2">404</h1>
+          <h1 className="text-6xl mb-2">404 NOT FOUND</h1>
           <p className="text-slate-700 text-lg">{t('notFound.message')}</p>
         </div>
         <Link to="/" className="btn-primary inline-flex items-center gap-2 px-8 py-3">
