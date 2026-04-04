@@ -110,7 +110,7 @@ export default function HomePage() {
             </div>
             <div className="text-left">
               <p className="text-slate-800 font-display font-semibold text-sm">Paracetamol 500mg</p>
-              <p className="text-slate-600 text-xs font-mono mt-0.5">Scan detected · 0.3s</p>
+              <p className="text-slate-600 text-xs font-mono mt-0.5">Scan detected ·0.3s</p>
             </div>
             <div className="ml-auto">
               <span className="w-2.5 h-2.5 rounded-full bg-teal-400 block animate-pulse" />
