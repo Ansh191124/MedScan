@@ -3,7 +3,7 @@ import { searchMedicineByName, cacheAIMedicineResponse, saveScanResult } from '.
 const GEMINI_API_KEY = import.meta.env.VITE_GEMINI_API_KEY || ''
 const GEMINI_ENDPOINT = 'https://generativelanguage.googleapis.com/v1beta/models/gemini-flash-latest:generateContent'
 
-const AI_BACKEND = import.meta.env.VITE_AI_BACKEND || 'gemini' 
+const AI_BACKEND = import.meta.env.VITE_AI_BACKEND || 'gemini'
 
 /* ─── Prompts (English & Hinglish) ──────────────────────– */
 const SYSTEM_PROMPTS = {
