@@ -102,7 +102,7 @@ export default function HomePage() {
         </div>
 
         {/* Floating pill illustration */}
-        <div className="opacity-0 animate-fade-up delay-500 mt-8 sm:mt-16 animate-float hidden sm:block">
+        <div className="opacity-0 delay-500 mt-8 sm:mt-16 animate-float hidden sm:block">
           <div className="glass rounded-2xl px-4 py-3 sm:px-6 sm:py-4 flex items-center gap-3 sm:gap-4 max-w-xs sm:max-w-sm">
             <div className="w-12 h-12 rounded-xl bg-gradient-to-br from-teal-600 to-teal-400
                             flex items-center justify-center text-2xl shadow-lg shadow-teal-900/50">
