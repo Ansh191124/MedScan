@@ -63,7 +63,7 @@ export default function HomePage() {
         <div className="opacity-0 animate-fade-up delay-100 mb-6">
           <span className="badge">
             <span className="w-1.5 h-1.5 rounded-full bg-teal-400 animate-pulse" />
-            AI-Powered Medicine Analysis
+            AI-Powered Medicines Analysis
           </span>
         </div>
 
