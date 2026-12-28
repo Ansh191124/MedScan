@@ -7,7 +7,10 @@ if (!SUPABASE_URL || !SUPABASE_ANON_KEY) {
   console.warn('⚠️ Supabase credentials not configured.')
 }
 
-export const supabase = createClient(SUPABASE_URL, SUPABASE_ANON_KEY)
+// createClient throws on an empty URL, which would stop the whole app from loading.
+export const supabase = SUPABASE_URL && SUPABASE_ANON_KEY
+  ? createClient(SUPABASE_URL, SUPABASE_ANON_KEY)
+  : null
 
 export async function searchMedicineByName(medicineName, language = 'en') {
   if (!SUPABASE_URL || !SUPABASE_ANON_KEY) {
